@@ -1,0 +1,2 @@
+# Entrypoint is copied into a Linux container — a CRLF shebang breaks exec.
+*.sh text eol=lf

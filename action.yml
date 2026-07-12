@@ -1,0 +1,36 @@
+name: "Archmet Code Analysis"
+description: "Deterministic architecture analysis and quality gates — god classes, coupling, N+1 queries, health score"
+author: "Archmet"
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  amf-server-url:
+    description: "Archmet server URL (reserved for future remote analysis mode)"
+    required: false
+    default: ""
+  quality-gate:
+    description: "Fail the workflow when critical violations are found"
+    required: false
+    default: "true"
+  severity-threshold:
+    description: "Minimum severity to emit as GitHub warnings (CRITICAL, HIGH, MEDIUM, LOW)"
+    required: false
+    default: "HIGH"
+
+outputs:
+  score:
+    description: "Archmet health score"
+  grade:
+    description: "Archmet health grade"
+  violations:
+    description: "Total number of violations"
+  critical:
+    description: "Number of CRITICAL violations"
+  reported-violations:
+    description: "Violations at or above the requested severity threshold"
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
