@@ -37,7 +37,22 @@ esac
 cd "$WORKSPACE"
 rm -f "$REPORT_PATH"
 
-java -jar /app/amf.jar "$WORKSPACE" --no-llm --no-graph
+# Forward any SARIF report(s) the caller produced in a prior step (e.g. semgrep) so the
+# Security/Performance axes are measured. Missing files are skipped with a notice — Archmet
+# itself also warns, and the scan continues.
+SARIF_ARGS=""
+for sarif in ${INPUT_SARIF_REPORT:-}; do
+  if [ -f "$WORKSPACE/$sarif" ]; then
+    SARIF_ARGS="$SARIF_ARGS --sarif-report=$sarif"
+  elif [ -f "$sarif" ]; then
+    SARIF_ARGS="$SARIF_ARGS --sarif-report=$sarif"
+  else
+    echo "::notice::sarif-report '$sarif' not found in workspace — Security/Performance stay at the built-in floor"
+  fi
+done
+
+# shellcheck disable=SC2086
+java -jar /app/amf.jar "$WORKSPACE" --no-llm --no-graph $SARIF_ARGS
 
 if [ ! -f "$REPORT_PATH" ]; then
   echo "::error::AMF analysis did not produce amf-report.json"

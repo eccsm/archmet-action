@@ -18,6 +18,14 @@ inputs:
     description: "Minimum severity to emit as GitHub warnings (CRITICAL, HIGH, MEDIUM, LOW)"
     required: false
     default: "HIGH"
+  sarif-report:
+    description: >
+      Path(s) (relative to the workspace, whitespace/newline separated) to SARIF report(s) from a
+      security/performance scanner to ingest for the Security and Performance axes. Produce them in a
+      prior workflow step (e.g. the official semgrep action) — without a SARIF those axes are limited
+      to Archmet's built-in signals (~25% coverage). Missing paths are ignored gracefully.
+    required: false
+    default: ""
 
 outputs:
   score:
