@@ -1,13 +1,13 @@
-name: "Archmet Code Analysis"
+name: "Rigoryn Code Analysis"
 description: "Deterministic architecture analysis and quality gates — god classes, coupling, N+1 queries, health score"
-author: "Archmet"
+author: "Rigoryn"
 branding:
   icon: "activity"
   color: "blue"
 
 inputs:
   amf-server-url:
-    description: "Archmet server URL (reserved for future remote analysis mode)"
+    description: "Rigoryn server URL (reserved for future remote analysis mode)"
     required: false
     default: ""
   quality-gate:
@@ -18,26 +18,44 @@ inputs:
     description: "Minimum severity to emit as GitHub warnings (CRITICAL, HIGH, MEDIUM, LOW)"
     required: false
     default: "HIGH"
+  new-code-base:
+    description: >
+      Baseline ref for "new code" (e.g. origin/main). On a pull_request event this defaults to
+      origin/$GITHUB_BASE_REF, so you normally do not set it. Requires enough history for the
+      baseline to be reachable — use actions/checkout with fetch-depth: 0.
+    required: false
+    default: ""
+  new-code-only:
+    description: >
+      Fail only on findings in the code this PR changed, instead of on the whole project.
+      If the changed code cannot be determined (shallow clone, unreachable baseline), the
+      project-wide gate stays in force — a gate that cannot scope itself is never relaxed.
+    required: false
+    default: "false"
   sarif-report:
     description: >
       Path(s) (relative to the workspace, whitespace/newline separated) to SARIF report(s) from a
       security/performance scanner to ingest for the Security and Performance axes. Produce them in a
       prior workflow step (e.g. the official semgrep action) — without a SARIF those axes are limited
-      to Archmet's built-in signals (~25% coverage). Missing paths are ignored gracefully.
+      to Rigoryn's built-in signals (~25% coverage). Missing paths are ignored gracefully.
     required: false
     default: ""
 
 outputs:
   score:
-    description: "Archmet health score"
+    description: "Rigoryn health score"
   grade:
-    description: "Archmet health grade"
+    description: "Rigoryn health grade"
   violations:
     description: "Total number of violations"
   critical:
     description: "Number of CRITICAL violations"
   reported-violations:
     description: "Violations at or above the requested severity threshold"
+  new-code-findings:
+    description: "Findings in the code changed against the baseline (-1 when the scope was unavailable)"
+  new-code-critical:
+    description: "CRITICAL findings in the changed code (-1 when the scope was unavailable)"
 
 runs:
   using: "docker"

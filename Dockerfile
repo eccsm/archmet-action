@@ -1,6 +1,6 @@
 # The action layers its quality-gate entrypoint over the published scanner image.
 # Pinned to the release the action version ships with; bumped per release.
-FROM ghcr.io/eccsm/archmet-scanner:0.2.0
+FROM ghcr.io/rigoryn/rigoryn-scanner:0.3.0
 
 COPY entrypoint.sh /entrypoint.sh
 
